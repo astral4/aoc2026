@@ -2,14 +2,14 @@ use anyhow::{Result, bail};
 use std::io::BufRead;
 
 pub fn solve(reader: impl BufRead) -> Result<()> {
-    let mut cur = 0;
+    let mut current = 0;
     let mut total = 0;
     for b in reader.bytes() {
         let Some(t) = color_index(b?) else {
             bail!("invalid color")
         };
-        total += usize::from((t + 5 - cur) % 6 + 1);
-        cur = t;
+        total += usize::from((t + 5 - current) % 6 + 1);
+        current = t;
     }
     println!("{total}");
     Ok(())
