@@ -1,0 +1,28 @@
+use anyhow::{Result, bail};
+use std::io::BufRead;
+
+pub fn solve(reader: impl BufRead) -> Result<()> {
+    let mut cur = 0;
+    let mut total = 0;
+    for b in reader.bytes() {
+        let Some(t) = color_index(b?) else {
+            bail!("invalid color")
+        };
+        total += usize::from((t + 5 - cur) % 6 + 1);
+        cur = t;
+    }
+    println!("{total}");
+    Ok(())
+}
+
+fn color_index(b: u8) -> Option<u8> {
+    match b {
+        b'r' => Some(0),
+        b'o' => Some(1),
+        b'y' => Some(2),
+        b'g' => Some(3),
+        b'b' => Some(4),
+        b'v' => Some(5),
+        _ => None,
+    }
+}
