@@ -5,7 +5,7 @@ use tap::Pipe;
 const LO: usize = 100;
 const N: usize = 900; // 100..=999
 
-pub fn solve(reader: &mut impl BufRead) -> Result<()> {
+pub fn solve(reader: impl BufRead) -> Result<()> {
     let mut counts = [0u32; N];
     for line in reader.lines() {
         let num: usize = line?.parse().context("invalid number")?;
