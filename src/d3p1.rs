@@ -56,13 +56,13 @@ fn pair_count(a: &[u64], b: &[u64], d: usize) -> u32 {
     let (a1, b1) = (&a[ws..ws + overlap], &b[ws..ws + overlap]);
     let (a2, b2) = (&a[ws + 1..ws + 1 + overlap], &b[ws + 1..ws + 1 + overlap]);
 
-    let mut n = 0;
+    let mut count = 0;
     for i in 0..overlap {
         let both = a0[i] & b0[i];
         // Bit c of `shifted` is bit c + d of (a & b).
         // Shifting left by 1 and then by 63 - sh gives 0 when sh == 0, where a single `<< 64` would overflow.
         let shifted = ((a1[i] & b1[i]) >> bs) | (((a2[i] & b2[i]) << 1) << (63 - bs));
-        n += (both & shifted).count_ones();
+        count += (both & shifted).count_ones();
     }
-    n
+    count
 }
