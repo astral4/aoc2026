@@ -1,0 +1,32 @@
+use anyhow::{Result, anyhow, bail};
+use std::env::args_os;
+use std::fs::File;
+use std::io::BufReader;
+
+use aoc2026::{d1p1, d1p2};
+
+fn main() -> Result<()> {
+    let mut args = args_os().skip(1);
+
+    let Some(input_path) = args.next() else {
+        bail!("input path required")
+    };
+    let day = args
+        .next()
+        .ok_or_else(|| anyhow!("day required"))?
+        .into_string()
+        .map_err(|_| anyhow!("day value is invalid UTF-8"))?;
+    let part = args
+        .next()
+        .ok_or_else(|| anyhow!("part required"))?
+        .into_string()
+        .map_err(|_| anyhow!("part value is invalid UTF-8"))?;
+
+    let mut reader = BufReader::new(File::open(input_path)?);
+
+    match (day.as_str(), part.as_str()) {
+        ("1", "1") => d1p1::solve(&mut reader),
+        ("1", "2") => d1p2::solve(&mut reader),
+        _ => bail!("invalid day/part"),
+    }
+}
