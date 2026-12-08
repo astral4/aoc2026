@@ -1,13 +1,12 @@
 use anyhow::Result;
 use std::cmp::max;
-use std::io::BufRead;
+use std::io::{Read, read_to_string};
 use std::iter::{chain, once};
 use tap::Pipe;
 
-pub fn solve(reader: impl BufRead) -> Result<()> {
-    let answer = reader
-        .bytes()
-        .collect::<Result<Vec<_>, _>>()?
+pub fn solve(reader: impl Read) -> Result<()> {
+    let answer = read_to_string(reader)?
+        .into_bytes()
         .pipe(Grid::parse)
         .center();
 

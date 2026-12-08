@@ -1,14 +1,12 @@
 use anyhow::Result;
-use std::io::BufRead;
+use std::io::{Read, read_to_string};
 
-pub fn solve(reader: impl BufRead) -> Result<()> {
-    let mut lines = Vec::new();
-    for line in reader.lines() {
-        lines.push(line?.into_bytes());
-    }
+pub fn solve(reader: impl Read) -> Result<()> {
+    let input = read_to_string(reader)?;
+    let lines: Vec<_> = input.lines().map(str::as_bytes).collect();
 
     let height = lines.len();
-    let width = lines.iter().map(Vec::len).max().unwrap_or(0);
+    let width = lines.iter().map(|line| line.len()).max().unwrap_or(0);
 
     // Time complexity is O(R^2 * C / 64), so we let the shorter side be the rows
     let transpose = height > width;
