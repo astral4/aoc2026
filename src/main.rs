@@ -3,7 +3,7 @@ use std::env::args_os;
 use std::fs::File;
 use std::io::BufReader;
 
-use aoc2026::{d1p1, d1p2, d2p1, d2p2, d3p1, d3p2, d4p1, d4p2, d4p2a, d5p1, d5p2};
+use aoc2026::{d1p1, d1p2, d2p1, d2p2, d3p1, d3p2, d4p1, d4p2, d4p2a, d5p1, d5p2, d6p1};
 
 fn main() -> Result<()> {
     let mut args = args_os().skip(1);
@@ -36,6 +36,7 @@ fn main() -> Result<()> {
         ("4", "2a") => d4p2a::solve(&mut reader),
         ("5", "1") => d5p1::solve(&mut reader),
         ("5", "2") => d5p2::solve(&mut reader),
+        ("6", "1") => d6p1::solve(&mut reader),
         _ => bail!("invalid day/part"),
     }
 }
