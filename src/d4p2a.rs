@@ -62,11 +62,19 @@ pub fn solve(reader: impl Read) -> Result<()> {
 
 /// `bad[d]` is true when some pair of positions `d` apart holds two different letters.
 fn bad_shifts(codes: &[u8], len: usize) -> Vec<bool> {
-    let fft_len = 2 * len - 1;
+    // Any length >= 2 * len - 1 keeps the circular correlation from wrapping around.
+    // FFT lengths with large prime factors are much slower, so we use the smallest 2^k or 3 * 2^k that works.
+    let min_len = 2 * len - 1;
+    let pow2 = min_len.next_power_of_two();
+    let fft_len = if pow2 / 4 * 3 >= min_len {
+        pow2 / 4 * 3
+    } else {
+        pow2
+    };
     let fft = RealFftPlanner::<f32>::new().plan_fft_forward(fft_len);
     let mut scratch = fft.make_scratch_vec();
     let mut buf = fft.make_input_vec();
-    let mut spec = fft.make_output_vec(); // len/2 + 1 >= n + 1 entries
+    let mut spec = fft.make_output_vec(); // fft_len/2 + 1 >= len entries
     let mut power = vec![0.; spec.len()];
 
     // The transform of an autocorrelation is the squared magnitude of the array's transform,
@@ -83,8 +91,8 @@ fn bad_shifts(codes: &[u8], len: usize) -> Vec<bool> {
         }
     }
 
-    // Transform back. `power` is real and symmetric (P[k] = P[len - k]),
-    // so the inverse transform equals the forward transform divided by len.
+    // Transform back. `power` is real and symmetric (P[k] = P[fft_len - k]),
+    // so the inverse transform equals the forward transform divided by fft_len.
     let half = power.len();
     buf[..half].copy_from_slice(&power);
     for k in half..fft_len {
@@ -93,7 +101,7 @@ fn bad_shifts(codes: &[u8], len: usize) -> Vec<bool> {
     fft.process_with_scratch(&mut buf, &mut spec, &mut scratch)
         .expect("buffer sizes match the plan");
 
-    // spec[d].re = len * W(d). W(d) is a sum of terms that are each 0 or >= 1/2.
+    // spec[d].re = fft_len * W(d). W(d) is a sum of terms that are each 0 or >= 1/2.
     // We use a threshold of 1/4 in case there's rounding error.
     #[expect(clippy::cast_precision_loss)]
     let threshold = 0.25 * fft_len as f32;
