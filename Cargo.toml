@@ -12,6 +12,7 @@ publish = false
 [dependencies]
 anyhow = "1.0.105"
 hashbrown = "0.17.2"
+num-rational = { version = "0.4.2", default-features = false }
 realfft = { version = "3.5.1", features = ["neon"] }
 tap = "1.0.1"
 
