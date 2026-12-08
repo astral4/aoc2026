@@ -8,3 +8,4 @@ pub mod d4p1;
 pub mod d4p2;
 pub mod d4p2a;
 pub mod d5p1;
+pub mod d5p2;
