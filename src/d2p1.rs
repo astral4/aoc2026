@@ -1,11 +1,16 @@
-use anyhow::{Result, bail};
+use anyhow::{Result, anyhow, bail};
 use std::io::BufRead;
 
 pub fn solve(reader: impl BufRead) -> Result<()> {
     let mut current = 0;
     let mut total = 0;
-    for b in reader.bytes() {
-        let Some(t) = color_index(b?) else {
+    for b in reader
+        .lines()
+        .next()
+        .ok_or_else(|| anyhow!("empty input"))??
+        .into_bytes()
+    {
+        let Some(t) = color_index(b) else {
             bail!("invalid color")
         };
         total += usize::from((t + 5 - current) % 6 + 1);

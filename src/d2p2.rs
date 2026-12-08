@@ -1,12 +1,17 @@
-use anyhow::{Result, bail};
+use anyhow::{Result, anyhow, bail};
 use std::io::BufRead;
 
 pub fn solve(reader: impl BufRead) -> Result<()> {
     let mut n = 0;
     let mut min_non_red = u8::MAX;
 
-    for b in reader.bytes() {
-        let Some(t) = color_index(b?) else {
+    for b in reader
+        .lines()
+        .next()
+        .ok_or_else(|| anyhow!("empty input"))??
+        .into_bytes()
+    {
+        let Some(t) = color_index(b) else {
             bail!("invalid color")
         };
         n += 1;
