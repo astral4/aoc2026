@@ -3,6 +3,8 @@ use hashbrown::HashSet;
 use std::io::{Read, read_to_string};
 use tap::Pipe;
 
+const LIMIT: usize = 9999;
+
 pub fn solve(reader: impl Read) -> Result<()> {
     let ops = read_to_string(reader)?
         .lines()
@@ -10,35 +12,25 @@ pub fn solve(reader: impl Read) -> Result<()> {
         .ok_or_else(|| anyhow!("empty input"))?
         .pipe(Op::parse_all)?;
 
-    let mut seen = HashSet::new();
-    seen.insert(0);
-    let mut total = 0u64;
-    let mut frontier = vec![0];
-    let mut next = Vec::new();
+    let mut seen = vec![false; LIMIT + 1];
+    seen[0] = true;
+    let mut total = 0;
+    let mut stack = vec![0];
 
-    loop {
-        seen.reserve(frontier.len() * ops.len());
-        for &v in &frontier {
-            for op in &ops {
-                let Some(w) = op.apply(v) else {
-                    bail!("value does not fit in u64")
-                };
-                if w > 9999 {
-                    continue;
-                }
-                if seen.insert(w) {
-                    total = total
-                        .checked_add(w)
-                        .ok_or_else(|| anyhow!("sum does not fit in u64"))?;
-                    next.push(w);
-                }
+    while let Some(v) = stack.pop() {
+        for op in &ops {
+            let Some(w) = op.apply(v) else {
+                bail!("value does not fit in u64")
+            };
+            let Some(slot) = usize::try_from(w).ok().and_then(|i| seen.get_mut(i)) else {
+                continue;
+            };
+            if !*slot {
+                *slot = true;
+                total += w;
+                stack.push(w);
             }
         }
-        if next.is_empty() {
-            break;
-        }
-        swap(&mut frontier, &mut next);
-        next.clear();
     }
 
     println!("{total}");
