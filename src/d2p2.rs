@@ -1,15 +1,15 @@
 use anyhow::{Result, anyhow, bail};
-use std::io::BufRead;
+use std::io::{Read, read_to_string};
 
-pub fn solve(reader: impl BufRead) -> Result<()> {
+pub fn solve(reader: impl Read) -> Result<()> {
     let mut n = 0;
     let mut min_non_red = u8::MAX;
 
-    for b in reader
+    for b in read_to_string(reader)?
         .lines()
         .next()
-        .ok_or_else(|| anyhow!("empty input"))??
-        .into_bytes()
+        .ok_or_else(|| anyhow!("empty input"))?
+        .bytes()
     {
         let Some(t) = color_index(b) else {
             bail!("invalid color")

@@ -1,15 +1,14 @@
 use anyhow::{Result, anyhow, bail};
 use hashbrown::HashSet;
-use std::io::BufRead;
-use std::mem::swap;
+use std::io::{Read, read_to_string};
 use tap::Pipe;
 
-pub fn solve(reader: impl BufRead) -> Result<()> {
-    let ops = reader
+pub fn solve(reader: impl Read) -> Result<()> {
+    let ops = read_to_string(reader)?
         .lines()
         .next()
-        .ok_or_else(|| anyhow!("empty input"))??
-        .pipe_as_ref(Op::parse_all)?;
+        .ok_or_else(|| anyhow!("empty input"))?
+        .pipe(Op::parse_all)?;
 
     let mut seen = HashSet::new();
     seen.insert(0);

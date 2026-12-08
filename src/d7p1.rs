@@ -1,12 +1,12 @@
 use anyhow::{Result, anyhow, bail};
 use hashbrown::HashMap;
-use std::io::{BufRead, read_to_string};
+use std::io::{Read, read_to_string};
 
 type Point = (i64, i64);
 
 const TARGET: &str = "SHOVEL";
 
-pub fn solve(reader: impl BufRead) -> Result<()> {
+pub fn solve(reader: impl Read) -> Result<()> {
     let input = read_to_string(reader)?;
     let mut map = HashMap::new();
     for line in input.lines() {

@@ -1,7 +1,6 @@
 use anyhow::{Result, anyhow, bail};
 use std::env::args_os;
 use std::fs::File;
-use std::io::BufReader;
 
 use aoc2026::{
     d1p1, d1p2, d2p1, d2p2, d3p1, d3p2, d4p1, d4p2, d4p2a, d5p1, d5p2, d6p1, d6p2, d7p1, d7p2,
@@ -25,7 +24,7 @@ fn main() -> Result<()> {
         .into_string()
         .map_err(|_| anyhow!("part value is invalid UTF-8"))?;
 
-    let mut reader = BufReader::new(File::open(input_path)?);
+    let mut reader = File::open(input_path)?;
 
     match (day.as_str(), part.as_str()) {
         ("1", "1") => d1p1::solve(&mut reader),

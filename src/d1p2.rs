@@ -1,14 +1,14 @@
 use anyhow::{Context, Result, anyhow};
-use std::io::BufRead;
+use std::io::{Read, read_to_string};
 use tap::Pipe;
 
 const LO: usize = 100;
 const N: usize = 900; // 100..=999
 
-pub fn solve(reader: impl BufRead) -> Result<()> {
+pub fn solve(reader: impl Read) -> Result<()> {
     let mut counts = [0u32; N];
-    for line in reader.lines() {
-        let num: usize = line?.parse().context("invalid number")?;
+    for line in read_to_string(reader)?.lines() {
+        let num: usize = line.parse().context("invalid number")?;
         counts[num.wrapping_sub(LO)] += 1;
     }
 

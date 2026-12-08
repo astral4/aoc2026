@@ -2,7 +2,7 @@ use anyhow::{Result, anyhow, bail};
 use hashbrown::HashMap;
 use num_rational::Rational64;
 use std::cmp::Ordering;
-use std::io::{BufRead, read_to_string};
+use std::io::{Read, read_to_string};
 use std::mem::swap;
 
 type Point = (i64, i64);
@@ -13,7 +13,7 @@ type Pivot = (Row, [Rational64; 2]);
 
 const TARGET: &str = "X";
 
-pub fn solve(reader: impl BufRead) -> Result<()> {
+pub fn solve(reader: impl Read) -> Result<()> {
     let input = read_to_string(reader)?;
 
     let mut ids: HashMap<_, _> = HashMap::from([(TARGET, 0)]);

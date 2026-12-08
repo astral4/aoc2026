@@ -10,7 +10,7 @@
 
 use anyhow::{Result, bail};
 use realfft::RealFftPlanner;
-use std::io::BufRead;
+use std::io::{Read, read_to_string};
 use std::iter::zip;
 
 const INVALID: u8 = u8::MAX;
@@ -32,17 +32,17 @@ const ONE: [f32; 7] = [1., 1., 1., 1., 1., 1., 0.];
 const COS: [f32; 7] = [1., 0.5, -0.5, -1., -0.5, 0.5, 0.];
 const SIN: [f32; 7] = [0., H, H, 0., -H, -H, 0.];
 
-pub fn solve(reader: impl BufRead) -> Result<()> {
+pub fn solve(reader: impl Read) -> Result<()> {
     let mut codes = Vec::new();
-    for line in reader.lines() {
-        let line = line?.into_bytes();
-        for b in line {
-            let code = CODE[b as usize];
-            if code == INVALID {
-                bail!("invalid byte")
-            }
-            codes.push(code);
+    for b in read_to_string(reader)?.bytes() {
+        if b == b'\n' || b == b'\r' {
+            continue;
         }
+        let code = CODE[b as usize];
+        if code == INVALID {
+            bail!("invalid byte")
+        }
+        codes.push(code);
     }
 
     let n = codes.len();
