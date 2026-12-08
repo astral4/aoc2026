@@ -75,7 +75,7 @@ fn bad_shifts(codes: &[u8], len: usize) -> Vec<bool> {
         for (b, &c) in zip(&mut buf, codes) {
             *b = values[c as usize];
         }
-        buf[len..].fill(0.); // the transform uses buf as scratch
+        buf[len..].fill(0.); // the transform uses `buf` as scratch
         fft.process_with_scratch(&mut buf, &mut spec, &mut scratch)
             .expect("buffer sizes match the plan");
         for (acc, x) in zip(&mut power, &spec) {
