@@ -11,8 +11,10 @@ publish = false
 
 [dependencies]
 anyhow = "1.0.105"
+realfft = { version = "3.5.1", features = ["neon"] }
 tap = "1.0.1"
 
 [lints.clippy]
 pedantic = { level = "warn", priority = -1 }
 missing_errors_doc = "allow"
+missing_panics_doc = "allow"
