@@ -31,7 +31,7 @@ pub fn solve(reader: impl Read) -> Result<()> {
     Ok(())
 }
 
-pub struct Board {
+struct Board {
     /// Unpadded width.
     w: usize,
     /// Unpadded height
@@ -55,7 +55,7 @@ pub struct Board {
 }
 
 impl Board {
-    pub fn parse(input: &str) -> Self {
+    fn parse(input: &str) -> Self {
         let rows: Vec<_> = input.lines().map(str::as_bytes).collect();
         let h = rows.len();
         let w = rows.iter().map(|r| r.len()).max().unwrap_or(0);
