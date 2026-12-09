@@ -38,11 +38,11 @@ struct Board {
     h: usize,
     /// Padded width (w + 2).
     pw: usize,
-    // Padded; false for '#' and the sentinel border.
+    /// Padded; false for '#' and the sentinel border.
     trace: Vec<bool>,
-    // Per-cell mask of edges known to be open.
+    /// Per-cell mask of edges known to be open.
     open: Vec<u8>,
-    // Per-cell mask of edges known to be closed.
+    /// Per-cell mask of edges known to be closed.
     closed: Vec<u8>,
 }
 
