@@ -100,7 +100,7 @@ impl Board {
         }
     }
 
-    /// Run the local rules until a fixed point is reached.
+    /// Run the rules until a fixed point is reached.
     fn deduce(&mut self) {
         let n = self.trace.len();
         let mut stack: Vec<_> = Vec::with_capacity(n);
