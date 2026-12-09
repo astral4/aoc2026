@@ -78,28 +78,6 @@ impl Board {
         }
     }
 
-    fn neighbor(&self, i: usize, d: u8) -> usize {
-        match d {
-            U => i - self.pw,
-            R => i + 1,
-            D => i + self.pw,
-            _ => i - 1, // L
-        }
-    }
-
-    /// Record edge `d` of cell `i` as open or closed. Also queues `i` if it is new.
-    fn learn(&mut self, i: usize, d: u8, is_open: bool, stack: &mut Vec<usize>) {
-        let mask = if is_open {
-            &mut self.open[i]
-        } else {
-            &mut self.closed[i]
-        };
-        if *mask & d == 0 {
-            *mask |= d;
-            stack.push(i);
-        }
-    }
-
     /// Run the rules until a fixed point is reached.
     fn deduce(&mut self) {
         let n = self.trace.len();
@@ -140,6 +118,28 @@ impl Board {
                     self.learn(j, opposite(d), o & d != 0, &mut stack);
                 }
             }
+        }
+    }
+
+    fn neighbor(&self, i: usize, d: u8) -> usize {
+        match d {
+            U => i - self.pw,
+            R => i + 1,
+            D => i + self.pw,
+            _ => i - 1, // L
+        }
+    }
+
+    /// Record edge `d` of cell `i` as open or closed. Also queues `i` if it is new.
+    fn learn(&mut self, i: usize, d: u8, is_open: bool, stack: &mut Vec<usize>) {
+        let mask = if is_open {
+            &mut self.open[i]
+        } else {
+            &mut self.closed[i]
+        };
+        if *mask & d == 0 {
+            *mask |= d;
+            stack.push(i);
         }
     }
 
