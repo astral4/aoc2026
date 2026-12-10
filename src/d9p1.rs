@@ -9,10 +9,9 @@ const ALL: u8 = 15;
 const WALL: u8 = ALL << 4;
 
 /// Initial state of each input byte that is not a damaged trace.
-const CELLS: [(u8, u8); 9] = [
+const CELLS: [(u8, u8); 8] = [
     (b'#', WALL),
     (b'\n', WALL),
-    (b'\r', WALL),
     (b'|', intact(U | D)),
     (b'-', intact(L | R)),
     (b'F', intact(D | R)),
@@ -72,12 +71,8 @@ struct Board {
 impl Board {
     fn parse(input: &str) -> Self {
         let bytes = input.as_bytes();
-        let line = bytes
-            .iter()
-            .position(|&b| b == b'\n')
-            .unwrap_or(bytes.len());
-        let stride = line + 1;
-        let n = (bytes.len().div_ceil(stride) + 2) * stride;
+        let stride = bytes.iter().position(|&b| b == b'\n').unwrap() + 1;
+        let n = (bytes.len() / stride + 2) * stride;
 
         let mut raw = vec![WALL; n];
         for (s, &b) in zip(&mut raw[stride..], bytes) {
@@ -128,15 +123,10 @@ impl Board {
 
             // Every newly decided edge leads to a damaged trace, since edges to anything else are already known.
             // Telling all four neighbors avoids branching.
-            let flipped = flipped_state(t ^ s);
-            for (j, bits) in [
-                (i - stride, flipped & edge_state(D)),
-                (i + 1, flipped & edge_state(L)),
-                (i + stride, flipped & edge_state(U)),
-                (i - 1, flipped & edge_state(R)),
-            ] {
+            let decided = t ^ s;
+            for (j, d) in [(i - stride, U), (i + 1, R), (i + stride, D), (i - 1, L)] {
                 let old = state[j];
-                let new = old | bits;
+                let new = old | flipped_state(decided & edge_state(d));
                 state[j] = new;
                 queue[tail] = j;
                 tail += usize::from(ready(new) & !ready(old));

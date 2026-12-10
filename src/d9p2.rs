@@ -9,10 +9,9 @@ const ALL: u8 = 15;
 const WALL: u8 = ALL << 4;
 
 /// Initial state of each input byte that is not a damaged trace. Nothing is known yet about a damaged trace.
-const CELLS: [(u8, u8); 9] = [
+const CELLS: [(u8, u8); 8] = [
     (b'#', WALL),
     (b'\n', WALL),
-    (b'\r', WALL),
     (b'|', intact(U | D)),
     (b'-', intact(L | R)),
     (b'F', intact(D | R)),
@@ -80,12 +79,8 @@ struct Board {
 impl Board {
     fn parse(input: &str) -> Self {
         let bytes = input.as_bytes();
-        let line = bytes
-            .iter()
-            .position(|&b| b == b'\n')
-            .unwrap_or(bytes.len());
-        let stride = line + 1;
-        let n = (bytes.len().div_ceil(stride) + 2) * stride;
+        let stride = bytes.iter().position(|&b| b == b'\n').unwrap() + 1;
+        let n = (bytes.len() / stride + 2) * stride;
 
         let mut raw = vec![WALL; n];
         let mut paths = 0;
@@ -126,18 +121,17 @@ impl Board {
         let stride = self.stride;
         let n = self.state.len();
 
-        // Open edges whose paths need to be joined. The ID is 2i for i <-> i + 1 and 2i + 1 for i <-> i + stride.
-        // An edge is added when it is first known to be open.
-        let mut edges = vec![0; n];
+        // Open edges whose paths need to be joined. An edge is added when it is first known to be open.
+        let mut edges = vec![(0, 0); n];
         let mut edges_tail = 0;
 
         for i in 0..n {
             let s = self.state[i];
             self.queue[self.tail] = i;
             self.tail += usize::from(ready(s));
-            edges[edges_tail] = 2 * i;
+            edges[edges_tail] = (i, i + 1);
             edges_tail += usize::from(s & R != 0);
-            edges[edges_tail] = 2 * i + 1;
+            edges[edges_tail] = (i, i + stride);
             edges_tail += usize::from(s & D != 0);
         }
 
@@ -155,32 +149,16 @@ impl Board {
                 // Every newly decided edge leads to a damaged trace, since edges to anything else are already known.
                 // Telling all four neighbors avoids branching.
                 let decided = t ^ s;
-                let flipped = flipped_state(decided);
-                for (j, bits) in [
-                    (i - stride, flipped & edge_state(D)),
-                    (i + 1, flipped & edge_state(L)),
-                    (i + stride, flipped & edge_state(U)),
-                    (i - 1, flipped & edge_state(R)),
-                ] {
-                    self.learn(j, bits);
-                }
-
-                for (id, d) in [
-                    (2 * (i - stride) + 1, U),
-                    (2 * i, R),
-                    (2 * i + 1, D),
-                    (2 * (i - 1), L),
-                ] {
-                    edges[edges_tail] = id;
+                for (j, d) in [(i - stride, U), (i + 1, R), (i + stride, D), (i - 1, L)] {
+                    self.learn(j, flipped_state(decided & edge_state(d)));
+                    edges[edges_tail] = (i, j);
                     edges_tail += usize::from(decided & d != 0);
                 }
             }
 
             while edges_head < edges_tail {
-                let id = edges[edges_head];
+                let (a, b) = edges[edges_head];
                 edges_head += 1;
-                let a = id / 2;
-                let b = a + if id.is_multiple_of(2) { 1 } else { stride };
                 self.join(a, b);
             }
         }
