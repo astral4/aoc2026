@@ -1,46 +1,17 @@
-use anyhow::{Context, Result, anyhow};
+use anyhow::Result;
+use std::cmp::Reverse;
 use std::io::{Read, read_to_string};
-use tap::Pipe;
-
-const LO: usize = 100;
-const N: usize = 900; // 100..=999
 
 pub fn solve(reader: impl Read) -> Result<()> {
-    let mut counts = [0u32; N];
+    let mut counts = [0u32; 1000];
     for line in read_to_string(reader)?.lines() {
-        let num: usize = line.parse().context("invalid number")?;
-        counts[num.wrapping_sub(LO)] += 1;
+        counts[line.parse::<usize>()?] += 1;
     }
 
-    let answer = counts
-        .iter()
-        .enumerate()
-        .map(|(i, &c)| (i + LO, c))
-        .pipe(top3_product)
-        .ok_or_else(|| anyhow!("less than 3 distinct values"))?;
+    let mut values: Vec<usize> = (0..counts.len()).filter(|&v| counts[v] > 0).collect();
+    values.sort_by_key(|&v| Reverse(counts[v]));
+    let answer: usize = values[..3].iter().product();
 
     println!("{answer}");
     Ok(())
-}
-
-fn top3_product<I: Iterator<Item = (usize, u32)>>(iter: I) -> Option<usize> {
-    // (count, value)
-    let mut top = [(0, 0); 3];
-    for (v, c) in iter {
-        if c > top[2].0 {
-            if c > top[0].0 {
-                top = [(c, v), top[0], top[1]];
-            } else if c > top[1].0 {
-                top = [top[0], (c, v), top[1]];
-            } else {
-                top[2] = (c, v);
-            }
-        }
-    }
-    if top[2].0 == 0 {
-        None
-    } else {
-        // 999^3 < 2^32, so u32 is enough
-        Some(top[0].1 * top[1].1 * top[2].1)
-    }
 }
