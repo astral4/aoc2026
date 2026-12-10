@@ -1,17 +1,13 @@
-use anyhow::{Result, anyhow, bail};
+use anyhow::Result;
 use std::io::{Read, read_to_string};
 
 pub fn solve(reader: impl Read) -> Result<()> {
     let input = read_to_string(reader)?;
-    let mut lines = input.lines();
+    let mut values = input.lines().map(|line| line.split_once(": ").unwrap().1);
 
-    let seed = field(lines.next(), "Seed")?.as_bytes();
-    let start = field(lines.next(), "Password start")?.parse::<u64>()? + 100_000_000_000_000;
-    let len: u64 = field(lines.next(), "Password length")?.parse()?;
-
-    if seed.len() < 2 {
-        bail!("seed must have at least 2 letters")
-    }
+    let seed = values.next().unwrap().as_bytes();
+    let start = values.next().unwrap().parse::<u64>()? + 100_000_000_000_000;
+    let len: u64 = values.next().unwrap().parse()?;
 
     let password: String = (start - 1..start - 1 + len)
         .map(|p| char_at(seed, p) as char)
@@ -21,12 +17,6 @@ pub fn solve(reader: impl Read) -> Result<()> {
     Ok(())
 }
 
-/// Returns the `value` part of a line of the form `{label}: {value}`.
-fn field<'a>(line: Option<&'a str>, label: &str) -> Result<&'a str> {
-    line.and_then(|line| line.strip_prefix(label)?.strip_prefix(": "))
-        .ok_or_else(|| anyhow!("expected a line of the form `{label}: <value>`"))
-}
-
 /// Returns the character at index `i` of the fully extended string.
 #[expect(clippy::cast_possible_truncation)]
 fn char_at(seed: &[u8], mut i: u64) -> u8 {
@@ -34,11 +24,11 @@ fn char_at(seed: &[u8], mut i: u64) -> u8 {
     // so the j-th appended character (j = 0..N) equals the character at index 2N - 2 - j.
     let len = seed.len() as u64;
     while i >= len {
-        let q = u128::from(i - len);
+        let q = i - len;
         // Largest k with k(k + 1)/2 <= q. The position falls in step N = k + 1.
-        let k = (((8 * q + 1).isqrt() - 1) / 2) as u64;
+        let k = ((8 * q + 1).isqrt() - 1) / 2;
         // Offset within step N's appended block
-        let j = i - len - k * (k + 1) / 2;
+        let j = q - k * (k + 1) / 2;
         i = 2 * k - j; // = 2N - 2 - j
     }
 
