@@ -215,6 +215,7 @@ impl Board {
             } else {
                 return;
             };
+            // Skip an edge that is already known.
             if self.state[lo] & edge_state(dlo) == 0 {
                 self.learn(lo, dlo << 4);
                 self.learn(hi, dhi << 4);
