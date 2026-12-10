@@ -15,7 +15,8 @@ pub fn solve(input: &str) -> impl Display {
         (height, width)
     };
 
-    let words = cols.div_ceil(64);
+    // We use an extra all-zero word column so each plane can be shifted in one pass.
+    let words = cols.div_ceil(64) + 1;
     let plane = rows * words;
     // shifted[s * plane + w * rows + r] = word w of row r, shifted so that bit x holds bit x + s of the row.
     // Each plane is stored one word column at a time, so we can skip the columns that cannot contribute.
@@ -32,12 +33,8 @@ pub fn solve(input: &str) -> impl Display {
     for s in 1..rows {
         let (prev, current) = shifted[(s - 1) * plane..(s + 1) * plane].split_at_mut(plane);
         // Word w + 1 of a row is `rows` entries after word w, so we can shift the entire plane in one pass.
-        let (body, last) = current.split_at_mut(plane - rows);
-        for ((dst, &lo), &hi) in zip(body, &*prev).zip(&prev[rows..]) {
+        for ((dst, &lo), &hi) in zip(current, &*prev).zip(&prev[rows..]) {
             *dst = (lo >> 1) | (hi << 63);
-        }
-        for (dst, &lo) in zip(last, &prev[plane - rows..]) {
-            *dst = lo >> 1;
         }
     }
 
