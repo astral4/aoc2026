@@ -1,6 +1,5 @@
 use std::cmp::max;
 use std::fmt::Display;
-use std::iter::chain;
 use std::mem::take;
 
 pub fn solve(input: &str) -> impl Display {
@@ -18,7 +17,7 @@ impl Grid {
         let mut grid = Self::default();
         let mut head = 0;
         let mut num = 0;
-        for &c in chain(input.trim_ascii_end(), b"\n") {
+        for &c in input {
             match c {
                 b'0'..=b'9' => num = num * 10 + usize::from(c - b'0'),
                 b'-' => head = take(&mut num),
