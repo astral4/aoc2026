@@ -6,7 +6,7 @@ pub fn solve(input: &str) -> impl Display {
         counts[line.parse::<usize>().unwrap()] += 1;
     }
 
-    let mut values: Vec<usize> = (0..counts.len()).filter(|&v| counts[v] > 0).collect();
+    let mut values: Vec<_> = (0..counts.len()).filter(|&v| counts[v] > 0).collect();
     values.sort_by_key(|&v| counts[v]);
     values[..3].iter().product::<usize>()
 }
