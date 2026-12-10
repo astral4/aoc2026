@@ -8,14 +8,14 @@
 //!    where L = 1 for a letter; C/S = cosine/sine of its angle, all 0 for `?`. W(d) is zero when shift `d` has no conflict.
 //! 3. Scan p = 1, 2, ... for the first one with no bad multiple. This is at most n/1 + n/2 + ... ≈ n ln n lookups.
 
-use anyhow::{Result, bail};
+use anyhow::Result;
 use realfft::RealFftPlanner;
 use std::io::{Read, read_to_string};
 use std::iter::zip;
 
-const INVALID: u8 = u8::MAX;
+const SKIP: u8 = u8::MAX;
 const CODE: [u8; 256] = {
-    let mut t = [INVALID; 256];
+    let mut t = [SKIP; 256];
     t[b'r' as usize] = 0;
     t[b'o' as usize] = 1;
     t[b'y' as usize] = 2;
@@ -33,25 +33,16 @@ const COS: [f32; 7] = [1., 0.5, -0.5, -1., -0.5, 0.5, 0.];
 const SIN: [f32; 7] = [0., H, H, 0., -H, -H, 0.];
 
 pub fn solve(reader: impl Read) -> Result<()> {
-    let mut codes = Vec::new();
-    for b in read_to_string(reader)?.bytes() {
-        if b == b'\n' || b == b'\r' {
-            continue;
-        }
-        let code = CODE[b as usize];
-        if code == INVALID {
-            bail!("invalid byte")
-        }
-        codes.push(code);
+    let mut codes = read_to_string(reader)?.into_bytes();
+    let mut n = 0;
+    for i in 0..codes.len() {
+        let code = CODE[usize::from(codes[i])];
+        codes[n] = code;
+        n += usize::from(code != SKIP);
     }
+    codes.truncate(n);
 
-    let n = codes.len();
-    if n == 0 {
-        println!("0");
-        return Ok(());
-    }
-
-    let bad = bad_shifts(&codes, n);
+    let bad = bad_shifts(&codes);
     let answer = (1..=n)
         .find(|&p| (p..n).step_by(p).all(|d| !bad[d]))
         .expect("p = n always works");
@@ -61,7 +52,8 @@ pub fn solve(reader: impl Read) -> Result<()> {
 }
 
 /// `bad[d]` is true when some pair of positions `d` apart holds two different letters.
-fn bad_shifts(codes: &[u8], len: usize) -> Vec<bool> {
+fn bad_shifts(codes: &[u8]) -> Vec<bool> {
+    let len = codes.len();
     // Any length >= 2 * len - 1 keeps the circular correlation from wrapping around.
     // FFT lengths with large prime factors are much slower, so we use the smallest 2^k or 3 * 2^k that works.
     let min_len = 2 * len - 1;
