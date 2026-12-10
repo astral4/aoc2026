@@ -7,22 +7,25 @@ use std::iter::zip;
 const GROUP_SIZE: usize = 2;
 
 pub fn solve(input: &str) -> impl Display {
-    input.split("\n\n").map(solve_region).product::<u64>()
+    input
+        .split("\n\n")
+        .map(str::as_bytes)
+        .map(solve_region)
+        .product::<u64>()
 }
 
-fn solve_region(region: &str) -> u64 {
-    let g = region.as_bytes();
-    let stride = g
+fn solve_region(region: &[u8]) -> u64 {
+    let stride = region
         .iter()
         .position(|&b| b == b'\n')
-        .map_or(g.len(), |p| p + 1);
+        .map_or(region.len(), |p| p + 1);
     let steps = [1, stride, 1usize.wrapping_neg(), stride.wrapping_neg()];
 
-    let mazes: Vec<_> = g
+    let mazes: Vec<_> = region
         .iter()
         .enumerate()
         .filter(|&(_, &b)| b == b'@')
-        .map(|(robot, _)| Maze::explore(g, robot, steps))
+        .map(|(robot, _)| Maze::explore(region, robot, steps))
         .collect();
 
     if mazes.len() <= GROUP_SIZE {
@@ -39,17 +42,17 @@ struct Maze {
 }
 
 impl Maze {
-    fn explore(g: &[u8], robot: usize, steps: [usize; 4]) -> Self {
+    fn explore(region: &[u8], robot: usize, steps: [usize; 4]) -> Self {
         let mut next = vec![[0; 4]];
         let mut goal = 0;
         let mut stack = vec![(robot, usize::MAX, 0)];
         while let Some((v, from, id)) = stack.pop() {
-            if g[v] == b'S' {
+            if region[v] == b'S' {
                 goal = id;
             }
             for (d, s) in steps.into_iter().enumerate() {
                 let u = v.wrapping_add(s);
-                if u != from && matches!(g.get(u), Some(b'.' | b'S' | b'@')) {
+                if u != from && matches!(region.get(u), Some(b'.' | b'S' | b'@')) {
                     let uid = u16::try_from(next.len()).expect("area too large for u16 tile IDs");
                     let mut n = [uid; 4];
                     n[d ^ 2] = id;
