@@ -14,7 +14,7 @@ pub fn solve(input: &str) -> impl Display {
     while let Some(v) = stack.pop() {
         for op in &ops {
             let w = op.apply(v);
-            if let Some(slot) = usize::try_from(w).ok().and_then(|i| seen.get_mut(i))
+            if let Some(slot) = seen.get_mut(w)
                 && !*slot
             {
                 *slot = true;
@@ -29,13 +29,13 @@ pub fn solve(input: &str) -> impl Display {
 
 enum Op {
     /// `[A]`: v * 10^len(A) + A
-    Append { scale: u64, val: u64 },
+    Append { scale: usize, val: usize },
     /// `[*A]`
-    Mul(u64),
+    Mul(usize),
     /// `[/A]`
-    Div(u64),
+    Div(usize),
     /// `[d->e]`
-    MapDigit { from: u64, to: u64 },
+    MapDigit { from: usize, to: usize },
     /// `[A->B]` (non-overlapping, left to right)
     Replace { from: String, to: String },
     /// `[oct]`
@@ -67,13 +67,13 @@ impl Op {
             }
             #[expect(clippy::cast_possible_truncation)]
             _ => Op::Append {
-                scale: 10u64.pow(t.len() as u32),
+                scale: 10usize.pow(t.len() as u32),
                 val: t.parse().unwrap(),
             },
         }
     }
 
-    fn apply(&self, v: u64) -> u64 {
+    fn apply(&self, v: usize) -> usize {
         match *self {
             Op::Append { scale, val } => v * scale + val,
             Op::Mul(a) => v * a,
@@ -89,7 +89,7 @@ impl Op {
 }
 
 /// Reads `v` in base `base` and writes its digits back in decimal, passing each one through `f`.
-fn redigit(mut v: u64, base: u64, f: impl Fn(u64) -> u64) -> u64 {
+fn redigit(mut v: usize, base: usize, f: impl Fn(usize) -> usize) -> usize {
     let mut acc = 0;
     let mut place = 1;
     loop {
