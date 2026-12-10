@@ -15,10 +15,7 @@ pub fn solve(input: &str) -> impl Display {
 }
 
 fn solve_region(region: &[u8]) -> u64 {
-    let stride = region
-        .iter()
-        .position(|&b| b == b'\n')
-        .map_or(region.len(), |p| p + 1);
+    let stride = region.iter().position(|&b| b == b'\n').unwrap() + 1;
     let steps = [1, stride, 1usize.wrapping_neg(), stride.wrapping_neg()];
 
     let mazes: Vec<_> = region
@@ -29,8 +26,7 @@ fn solve_region(region: &[u8]) -> u64 {
         .collect();
 
     if mazes.len() <= GROUP_SIZE {
-        // This value should be `GROUP_SIZE - 1` but generic_const_exprs is unstable
-        search::<1>(&mazes)
+        search::<{ GROUP_SIZE - 1 }>(&mazes)
     } else {
         search::<GROUP_SIZE>(&mazes)
     }
@@ -78,7 +74,7 @@ fn search<const R: usize>(mazes: &[Maze]) -> u64 {
         .into_iter()
         .map(|group| GroupTable::<R>::new(mazes, group.try_into().unwrap()))
         .collect();
-    let heuristic = |pos: &[_]| tables.iter().map(|t| t.get(pos)).max().unwrap_or(0);
+    let heuristic = |pos: &[_]| tables.iter().map(|t| t.get(pos)).max().unwrap();
 
     // Pack state into one u64 (one digit per robot)
     let mut place = Vec::with_capacity(k);
@@ -96,7 +92,7 @@ fn search<const R: usize>(mazes: &[Maze]) -> u64 {
 
     // LIFO priority within each bucket favors the deepest states and reaches the goal sooner.
     let mut buckets = vec![Vec::new(); h0 + 1];
-    let mut best = Best::new(size, R == 1);
+    let mut best = Best::new(size, R < GROUP_SIZE);
     buckets[h0].push((0, 0));
     best.improve(0, 0);
 
@@ -242,7 +238,7 @@ impl<const R: usize> GroupTable<R> {
     }
 }
 
-/// The fewest instructions found so far for each state. States are stored as their complement, so larger is better.
+/// The fewest instructions found so far for each state (`u16::MAX` if not reached).
 enum Best {
     Dense(Vec<u16>),
     Sparse(HashMap<u64, u16>),
@@ -254,7 +250,7 @@ impl Best {
         const DENSE_LIMIT: u64 = 1 << 26;
 
         if dense && size <= DENSE_LIMIT {
-            Best::Dense(vec![0; usize::try_from(size).unwrap()])
+            Best::Dense(vec![u16::MAX; usize::try_from(size).unwrap()])
         } else {
             Best::Sparse(HashMap::new())
         }
@@ -265,11 +261,11 @@ impl Best {
         #[expect(clippy::cast_possible_truncation)]
         let slot = match self {
             Best::Dense(v) => &mut v[code as usize],
-            Best::Sparse(m) => m.entry(code).or_default(),
+            Best::Sparse(m) => m.entry(code).or_insert(u16::MAX),
         };
-        let better = !dist > *slot;
+        let better = dist < *slot;
         if better {
-            *slot = !dist;
+            *slot = dist;
         }
         better
     }

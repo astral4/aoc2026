@@ -9,10 +9,7 @@ pub fn solve(input: &str) -> impl Display {
 }
 
 fn solve_region(region: &[u8]) -> u64 {
-    let stride = region
-        .iter()
-        .position(|&b| b == b'\n')
-        .map_or(region.len(), |p| p + 1);
+    let stride = region.iter().position(|&b| b == b'\n').unwrap() + 1;
     let steps = [1, stride, 1usize.wrapping_neg(), stride.wrapping_neg()];
 
     let mut total = 0;
