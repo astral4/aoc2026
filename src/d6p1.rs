@@ -1,15 +1,10 @@
-use anyhow::Result;
 use std::cmp::max;
-use std::io::{Read, read_to_string};
+use std::fmt::Display;
 use std::iter::chain;
 use std::mem::take;
 
-pub fn solve(reader: impl Read) -> Result<()> {
-    let input = read_to_string(reader)?;
-    let answer = Grid::parse(input.as_bytes()).center();
-
-    println!("{answer}");
-    Ok(())
+pub fn solve(input: &str) -> impl Display {
+    Grid::parse(input.as_bytes()).center()
 }
 
 #[derive(Default)]

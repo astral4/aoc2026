@@ -1,14 +1,11 @@
-use anyhow::Result;
 use hashbrown::HashMap;
-use std::io::{Read, read_to_string};
+use std::fmt::Display;
 
 type Point = (i64, i64);
 
 const TARGET: &str = "SHOVEL";
 
-pub fn solve(reader: impl Read) -> Result<()> {
-    let input = read_to_string(reader)?;
-
+pub fn solve(input: &str) -> impl Display {
     let mut map = HashMap::with_capacity(input.lines().count());
     map.extend(input.lines().map(|line| {
         let (name, rest) = line.split_once(' ').unwrap();
@@ -17,8 +14,7 @@ pub fn solve(reader: impl Read) -> Result<()> {
 
     let (x, y) = locate(&mut map, TARGET);
 
-    println!("{x},{y}");
-    Ok(())
+    format!("{x},{y}")
 }
 
 #[derive(Clone, Copy)]

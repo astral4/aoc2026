@@ -1,11 +1,9 @@
-use anyhow::Result;
 use std::convert::identity;
-use std::io::{Read, read_to_string};
+use std::fmt::Display;
 
 const LIMIT: usize = 9999;
 
-pub fn solve(reader: impl Read) -> Result<()> {
-    let input = read_to_string(reader)?;
+pub fn solve(input: &str) -> impl Display {
     let ops: Vec<_> = input.split_whitespace().map(Op::parse).collect();
 
     let mut seen = vec![false; LIMIT + 1];
@@ -26,8 +24,7 @@ pub fn solve(reader: impl Read) -> Result<()> {
         }
     }
 
-    println!("{total}");
-    Ok(())
+    total
 }
 
 enum Op {

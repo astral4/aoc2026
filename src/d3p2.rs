@@ -1,9 +1,7 @@
-use anyhow::Result;
-use std::io::{Read, read_to_string};
+use std::fmt::Display;
 use std::iter::zip;
 
-pub fn solve(reader: impl Read) -> Result<()> {
-    let input = read_to_string(reader)?;
+pub fn solve(input: &str) -> impl Display {
     let lines: Vec<_> = input.lines().map(str::as_bytes).collect();
 
     let height = lines.len();
@@ -67,6 +65,5 @@ pub fn solve(reader: impl Read) -> Result<()> {
         }
     }
 
-    println!("{total}");
-    Ok(())
+    total
 }

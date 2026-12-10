@@ -1,5 +1,4 @@
-use anyhow::Result;
-use std::io::{Read, read_to_string};
+use std::fmt::Display;
 
 const BIT: [u8; 256] = {
     let mut t = [0; 256];
@@ -12,8 +11,7 @@ const BIT: [u8; 256] = {
     t
 };
 
-pub fn solve(reader: impl Read) -> Result<()> {
-    let input = read_to_string(reader)?;
+pub fn solve(input: &str) -> impl Display {
     let mut total = 0;
     // The lines are short, so splitting bytes directly is faster than `str::lines`.
     for s in input.as_bytes().split(|&b| b == b'\n') {
@@ -31,6 +29,5 @@ pub fn solve(reader: impl Read) -> Result<()> {
         total += period;
     }
 
-    println!("{total}");
-    Ok(())
+    total
 }

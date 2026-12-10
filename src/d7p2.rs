@@ -1,7 +1,6 @@
-use anyhow::Result;
 use hashbrown::HashMap;
 use std::array::from_fn as array_from_fn;
-use std::io::{Read, read_to_string};
+use std::fmt::Display;
 
 type Point = (i64, i64);
 /// A sparse linear combination of names sorted by name index.
@@ -11,9 +10,7 @@ type Pivot = (Row, [i64; 2]);
 
 const TARGET: &str = "X";
 
-pub fn solve(reader: impl Read) -> Result<()> {
-    let input = read_to_string(reader)?;
-
+pub fn solve(input: &str) -> impl Display {
     let mut ids = HashMap::with_capacity(input.lines().count());
     ids.insert(TARGET, 0);
 
@@ -73,8 +70,7 @@ pub fn solve(reader: impl Read) -> Result<()> {
     let a = row[0].1;
     let (x, y) = (x / a, y / a);
 
-    println!("{x},{y}");
-    Ok(())
+    format!("{x},{y}")
 }
 
 enum Def<'a> {

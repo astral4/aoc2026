@@ -1,6 +1,5 @@
-use anyhow::Result;
 use std::cmp::max;
-use std::io::{Read, read_to_string};
+use std::fmt::Display;
 use std::iter::chain;
 use std::mem::take;
 
@@ -9,12 +8,10 @@ type Point = (i64, i64);
 const QUERY: usize = 2026;
 const ANCHORS: [(usize, Point); 3] = [(1, (47, 30)), (2, (29, 59)), (3, (56, 35))];
 
-pub fn solve(reader: impl Read) -> Result<()> {
-    let input = read_to_string(reader)?;
+pub fn solve(input: &str) -> impl Display {
     let (x, y) = Grid::parse(input.as_bytes()).coords(QUERY, &ANCHORS);
 
-    println!("{x},{y}");
-    Ok(())
+    format!("{x},{y}")
 }
 
 /// The 8 symmetries of the square as [a, b, c, d]. (x, y) -> (ax + by, cx + dy).

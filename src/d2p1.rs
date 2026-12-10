@@ -1,16 +1,14 @@
-use anyhow::Result;
-use std::io::{Read, read_to_string};
+use std::fmt::Display;
 
-pub fn solve(reader: impl Read) -> Result<()> {
+pub fn solve(input: &str) -> impl Display {
     let mut current = 0;
     let mut total = 0;
-    for b in read_to_string(reader)?.trim_end().bytes() {
+    for b in input.trim_end().bytes() {
         let t = color_index(b);
         total += usize::from((t + 5 - current) % 6 + 1);
         current = t;
     }
-    println!("{total}");
-    Ok(())
+    total
 }
 
 fn color_index(b: u8) -> u8 {

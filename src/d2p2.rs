@@ -1,15 +1,10 @@
-use anyhow::Result;
-use std::io::{Read, read_to_string};
+use std::fmt::Display;
 
-pub fn solve(reader: impl Read) -> Result<()> {
-    let input = read_to_string(reader)?;
+pub fn solve(input: &str) -> impl Display {
     let line = input.trim_end();
 
     let min = line.bytes().map(steps_from_red).min().unwrap();
-    let answer = 6 * (line.len() - 1) + usize::from(min);
-
-    println!("{answer}");
-    Ok(())
+    6 * (line.len() - 1) + usize::from(min)
 }
 
 fn steps_from_red(b: u8) -> u8 {

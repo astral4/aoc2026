@@ -1,12 +1,10 @@
-use anyhow::Result;
 use hashbrown::HashSet;
 use std::convert::identity;
-use std::io::{Read, read_to_string};
+use std::fmt::Display;
 
 const DEPTH: usize = 3;
 
-pub fn solve(reader: impl Read) -> Result<()> {
-    let input = read_to_string(reader)?;
+pub fn solve(input: &str) -> impl Display {
     let ops: Vec<_> = input.split_whitespace().map(Op::parse).collect();
 
     let mut seen: HashSet<_> = HashSet::from([0]);
@@ -21,8 +19,7 @@ pub fn solve(reader: impl Read) -> Result<()> {
     }
     let total: u64 = seen.iter().sum();
 
-    println!("{total}");
-    Ok(())
+    total
 }
 
 enum Op {

@@ -1,5 +1,4 @@
-use anyhow::Result;
-use std::io::{Read, read_to_string};
+use std::fmt::Display;
 
 const SKIP: u8 = u8::MAX;
 const CODE: [u8; 256] = {
@@ -14,17 +13,17 @@ const CODE: [u8; 256] = {
     t
 };
 
-pub fn solve(reader: impl Read) -> Result<()> {
-    let mut s = read_to_string(reader)?.into_bytes();
+pub fn solve(input: &str) -> impl Display {
+    let mut s = vec![0; input.len()];
     let mut n = 0;
-    for i in 0..s.len() {
-        let code = CODE[usize::from(s[i])];
+    for b in input.bytes() {
+        let code = CODE[usize::from(b)];
         s[n] = code;
         n += usize::from(code != SKIP);
     }
     s.truncate(n);
 
-    let answer = (1..=n)
+    (1..=n)
         .find(|&p| {
             (0..p).all(|i| {
                 let mut seen = 0;
@@ -34,8 +33,5 @@ pub fn solve(reader: impl Read) -> Result<()> {
                 })
             })
         })
-        .expect("p = n always works");
-
-    println!("{answer}");
-    Ok(())
+        .expect("p = n always works")
 }

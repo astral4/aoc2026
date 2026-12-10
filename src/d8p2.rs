@@ -1,20 +1,15 @@
-use anyhow::Result;
-use std::io::{Read, read_to_string};
+use std::fmt::Display;
 
-pub fn solve(reader: impl Read) -> Result<()> {
-    let input = read_to_string(reader)?;
+pub fn solve(input: &str) -> impl Display {
     let mut values = input.lines().map(|line| line.split_once(": ").unwrap().1);
 
     let seed = values.next().unwrap().as_bytes();
-    let start = values.next().unwrap().parse::<u64>()? + 100_000_000_000_000;
-    let len: u64 = values.next().unwrap().parse()?;
+    let start = values.next().unwrap().parse::<u64>().unwrap() + 100_000_000_000_000;
+    let len: u64 = values.next().unwrap().parse().unwrap();
 
-    let password: String = (start - 1..start - 1 + len)
+    (start - 1..start - 1 + len)
         .map(|p| char_at(seed, p) as char)
-        .collect();
-
-    println!("{password}");
-    Ok(())
+        .collect::<String>()
 }
 
 /// Returns the character at index `i` of the fully extended string.

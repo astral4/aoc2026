@@ -1,5 +1,4 @@
-use anyhow::Result;
-use std::io::{Read, read_to_string};
+use std::fmt::Display;
 use std::iter::zip;
 
 const U: u8 = 1;
@@ -56,15 +55,10 @@ const COST: [usize; 16] = {
     t
 };
 
-pub fn solve(reader: impl Read) -> Result<()> {
-    let input = read_to_string(reader)?;
-
-    let mut board = Board::parse(&input);
+pub fn solve(input: &str) -> impl Display {
+    let mut board = Board::parse(input);
     board.deduce();
-    let answer = board.printing_time();
-
-    println!("{answer}");
-    Ok(())
+    board.printing_time()
 }
 
 struct Board {

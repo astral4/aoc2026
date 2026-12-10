@@ -8,9 +8,8 @@
 //!    where L = 1 for a letter; C/S = cosine/sine of its angle, all 0 for `?`. W(d) is zero when shift `d` has no conflict.
 //! 3. Scan p = 1, 2, ... for the first one with no bad multiple. This is at most n/1 + n/2 + ... ≈ n ln n lookups.
 
-use anyhow::Result;
 use realfft::RealFftPlanner;
-use std::io::{Read, read_to_string};
+use std::fmt::Display;
 use std::iter::zip;
 
 const SKIP: u8 = u8::MAX;
@@ -32,23 +31,20 @@ const ONE: [f32; 7] = [1., 1., 1., 1., 1., 1., 0.];
 const COS: [f32; 7] = [1., 0.5, -0.5, -1., -0.5, 0.5, 0.];
 const SIN: [f32; 7] = [0., H, H, 0., -H, -H, 0.];
 
-pub fn solve(reader: impl Read) -> Result<()> {
-    let mut codes = read_to_string(reader)?.into_bytes();
+pub fn solve(input: &str) -> impl Display {
+    let mut codes = vec![0; input.len()];
     let mut n = 0;
-    for i in 0..codes.len() {
-        let code = CODE[usize::from(codes[i])];
+    for b in input.bytes() {
+        let code = CODE[usize::from(b)];
         codes[n] = code;
         n += usize::from(code != SKIP);
     }
     codes.truncate(n);
 
     let bad = bad_shifts(&codes);
-    let answer = (1..=n)
+    (1..=n)
         .find(|&p| (p..n).step_by(p).all(|d| !bad[d]))
-        .expect("p = n always works");
-
-    println!("{answer}");
-    Ok(())
+        .expect("p = n always works")
 }
 
 /// `bad[d]` is true when some pair of positions `d` apart holds two different letters.
