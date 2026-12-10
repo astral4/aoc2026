@@ -14,16 +14,11 @@ const CODE: [u8; 256] = {
 };
 
 pub fn solve(input: &str) -> impl Display {
-    let mut s = vec![0; input.len()];
-    let mut n = 0;
-    for b in input.bytes() {
-        let code = CODE[usize::from(b)];
-        s[n] = code;
-        n += usize::from(code != SKIP);
-    }
-    s.truncate(n);
+    let mut s: Vec<_> = input.bytes().map(|b| CODE[usize::from(b)]).collect();
+    s.retain(|&c| c != SKIP);
+    let n = s.len();
 
-    (1..=n)
+    (1..n)
         .find(|&p| {
             (0..p).all(|i| {
                 let mut seen = 0;
@@ -33,5 +28,5 @@ pub fn solve(input: &str) -> impl Display {
                 })
             })
         })
-        .expect("p = n always works")
+        .unwrap_or(n)
 }

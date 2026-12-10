@@ -32,19 +32,14 @@ const COS: [f32; 7] = [1., 0.5, -0.5, -1., -0.5, 0.5, 0.];
 const SIN: [f32; 7] = [0., H, H, 0., -H, -H, 0.];
 
 pub fn solve(input: &str) -> impl Display {
-    let mut codes = vec![0; input.len()];
-    let mut n = 0;
-    for b in input.bytes() {
-        let code = CODE[usize::from(b)];
-        codes[n] = code;
-        n += usize::from(code != SKIP);
-    }
-    codes.truncate(n);
+    let mut codes: Vec<_> = input.bytes().map(|b| CODE[usize::from(b)]).collect();
+    codes.retain(|&c| c != SKIP);
+    let n = codes.len();
 
     let bad = bad_shifts(&codes);
-    (1..=n)
+    (1..n)
         .find(|&p| (p..n).step_by(p).all(|d| !bad[d]))
-        .expect("p = n always works")
+        .unwrap_or(n)
 }
 
 /// `bad[d]` is true when some pair of positions `d` apart holds two different letters.

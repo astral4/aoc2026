@@ -15,7 +15,7 @@ pub fn solve(input: &str) -> impl Display {
     let mut total = 0;
     // The lines are short, so splitting bytes directly is faster than `str::lines`.
     for s in input.as_bytes().split(|&b| b == b'\n') {
-        let period = (1..=s.len())
+        let period = (1..s.len())
             .find(|&p| {
                 (0..p).all(|i| {
                     let mut seen = 0;
@@ -25,7 +25,7 @@ pub fn solve(input: &str) -> impl Display {
                     })
                 })
             })
-            .unwrap_or(0);
+            .unwrap_or(s.len());
         total += period;
     }
 
