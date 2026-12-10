@@ -27,7 +27,7 @@ enum Op {
     Append { scale: usize, val: usize },
     /// `[*A]`
     Mul(usize),
-    /// `[/A]`
+    /// `[/A]` (and `[bksp]` as `[/10]`)
     Div(usize),
     /// `[d->e]`
     MapDigit { from: usize, to: usize },
@@ -35,8 +35,6 @@ enum Op {
     Replace { from: String, to: String },
     /// `[oct]`
     Oct,
-    /// `[bksp]`
-    Bksp,
 }
 
 impl Op {
@@ -44,7 +42,7 @@ impl Op {
         let t = &tok[1..tok.len() - 1];
         match t {
             "oct" => Op::Oct,
-            "bksp" => Op::Bksp,
+            "bksp" => Op::Div(10),
             _ if let Some(a) = t.strip_prefix('*') => Op::Mul(a.parse().unwrap()),
             _ if let Some(a) = t.strip_prefix('/') => Op::Div(a.parse().unwrap()),
             _ if let Some((a, b)) = t.split_once("->") => {
@@ -78,7 +76,6 @@ impl Op {
                 v.to_string().replace(from, to).parse().unwrap_or(0)
             }
             Op::Oct => redigit(v, 8, identity),
-            Op::Bksp => v / 10,
         }
     }
 }
