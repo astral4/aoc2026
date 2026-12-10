@@ -11,7 +11,8 @@ type Pivot = (Row, [i64; 2]);
 const TARGET: &str = "X";
 
 pub fn solve(input: &str) -> impl Display {
-    let mut ids = HashMap::with_capacity(input.lines().count());
+    // Counting newline bytes is faster than `str::lines().count()`.
+    let mut ids = HashMap::with_capacity(input.bytes().filter(|&b| b == b'\n').count());
     ids.insert(TARGET, 0);
 
     let mut id = |name| {

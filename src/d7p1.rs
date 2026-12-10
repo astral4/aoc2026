@@ -6,7 +6,8 @@ type Point = (i64, i64);
 const TARGET: &str = "SHOVEL";
 
 pub fn solve(input: &str) -> impl Display {
-    let mut map = HashMap::with_capacity(input.lines().count());
+    // Counting newline bytes is faster than `str::lines().count()`.
+    let mut map = HashMap::with_capacity(input.bytes().filter(|&b| b == b'\n').count());
     map.extend(input.lines().map(|line| {
         let (name, rest) = line.split_once(' ').unwrap();
         (name, Slot::Raw(rest))
