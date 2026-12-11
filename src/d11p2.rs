@@ -30,26 +30,18 @@ pub fn solve(input: &str) -> impl Display {
             continue;
         };
 
-        let mut below_sum = 0;
+        let mut moved_sum = 0;
         for e in &mut list {
-            let below = e.0 < z;
-            if below {
-                below_sum += e.1;
-            }
-            if below == below_moves {
+            if (e.0 < z) == below_moves {
+                moved_sum += e.1;
                 *e = op.entry(*e);
             }
         }
 
         // Cut the two sides apart at `z` so that each side's deltas sum to zero.
-        // The side below ends with `(z, -below_sum)`; the side above starts with `(z, below_sum)`.
-        let (moving, staying) = if below_moves {
-            (-below_sum, below_sum)
-        } else {
-            (below_sum, -below_sum)
-        };
-        list.push(op.entry((z, moving)));
-        list.push((z, staying));
+        // The entire list sums to zero, so the staying side sums to `-moved_sum`.
+        list.push(op.entry((z, -moved_sum)));
+        list.push((z, moved_sum));
     }
 
     list.iter()
