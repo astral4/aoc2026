@@ -3,36 +3,50 @@ use std::fmt::Display;
 const START: i64 = 2026;
 
 pub fn solve(input: &str) -> impl Display {
-    input.lines().fold(START, |acc, line| step(line, acc))
+    let bytes = input.as_bytes();
+    let mut acc = START;
+    let mut i = 0;
+    while i < bytes.len() {
+        i += "acc = ".len();
+        let rev_sub = bytes[i] != b'a';
+        let x = if rev_sub {
+            let x = parse_int(bytes, &mut i);
+            i += " - acc".len();
+            x
+        } else {
+            i += "acc + ".len();
+            parse_int(bytes, &mut i)
+        };
+
+        let take = if bytes.get(i) == Some(&b' ') {
+            let less = bytes[i + " if acc ".len()] == b'<';
+            i += " if acc < ".len();
+            let y = parse_int(bytes, &mut i);
+            if less { acc < y } else { acc > y }
+        } else {
+            true
+        };
+
+        i += 1; // newline
+
+        if take {
+            acc = if rev_sub { x - acc } else { acc + x };
+        }
+    }
+    acc
 }
 
-fn step(line: &str, acc: i64) -> i64 {
-    let rest = line
-        .strip_prefix("acc = ")
-        .expect("line must start with `acc = `");
+/// Parses an integer starting at `bytes[*i]` and advances `*i` past it.
+fn parse_int(bytes: &[u8], i: &mut usize) -> i64 {
+    let neg = bytes[*i] == b'-';
+    *i += usize::from(neg);
 
-    let instr = match rest.split_once(" if acc ") {
-        Some((instr, cond)) => {
-            let (op, y) = cond.split_once(' ').expect("bad condition");
-            let y = y.parse().expect("bad Y");
-            let take = match op {
-                "<" => acc < y,
-                ">" => acc > y,
-                _ => panic!("unknown comparison {op:?}"),
-            };
-            if !take {
-                return acc;
-            }
-            instr
-        }
-        None => rest,
-    };
-
-    if let Some(x) = instr.strip_prefix("acc + ") {
-        acc + x.parse::<i64>().expect("bad X")
-    } else if let Some(x) = instr.strip_suffix(" - acc") {
-        x.parse::<i64>().expect("bad X") - acc
-    } else {
-        panic!("unknown instruction")
+    let mut n = 0;
+    while let Some(&b) = bytes.get(*i)
+        && b.is_ascii_digit()
+    {
+        n = n * 10 + i64::from(b - b'0');
+        *i += 1;
     }
+    if neg { -n } else { n }
 }
