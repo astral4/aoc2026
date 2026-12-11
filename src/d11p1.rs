@@ -8,19 +8,19 @@ pub fn solve(input: &str) -> impl Display {
     let mut i = 0;
     while i < bytes.len() {
         i += "acc = ".len();
-        let rev_sub = bytes[i] != b'a';
-        let x = if rev_sub {
+        let next = if bytes[i] == b'a' {
+            i += "acc + ".len();
+            acc + parse_int(bytes, &mut i)
+        } else {
             let x = parse_int(bytes, &mut i);
             i += " - acc".len();
-            x
-        } else {
-            i += "acc + ".len();
-            parse_int(bytes, &mut i)
+            x - acc
         };
 
         let take = if bytes.get(i) == Some(&b' ') {
-            let less = bytes[i + " if acc ".len()] == b'<';
-            i += " if acc < ".len();
+            i += " if acc ".len();
+            let less = bytes[i] == b'<';
+            i += "< ".len();
             let y = parse_int(bytes, &mut i);
             if less { acc < y } else { acc > y }
         } else {
@@ -30,7 +30,7 @@ pub fn solve(input: &str) -> impl Display {
         i += 1; // newline
 
         if take {
-            acc = if rev_sub { x - acc } else { acc + x };
+            acc = next;
         }
     }
     acc
