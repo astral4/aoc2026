@@ -71,7 +71,7 @@ fn parse_line(bytes: &[u8], i: &mut usize) -> (Map, Option<(i64, bool)>) {
         Map::Reflect(x)
     };
 
-    let cond = if bytes.get(*i) == Some(&b' ') {
+    let cond = if bytes[*i] == b' ' {
         *i += " if acc ".len();
         let less = bytes[*i] == b'<';
         *i += "< ".len();

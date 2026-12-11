@@ -17,7 +17,7 @@ pub fn solve(input: &str) -> impl Display {
             x - acc
         };
 
-        let take = if bytes.get(i) == Some(&b' ') {
+        let take = if bytes[i] == b' ' {
             i += " if acc ".len();
             let less = bytes[i] == b'<';
             i += "< ".len();
