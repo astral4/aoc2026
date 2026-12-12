@@ -1,3 +1,13 @@
+//! We assume every doorway lies in the middle of its wall, so a mundane room is essentially just its four doors
+//! and the distances between them. A step out of a door always lands on the facing door of the neighboring room.
+//!
+//! Call a room deployed with some number of levels of templates a "block". In the input, blocks act the same way.
+//! The other doors along a block's edge lead nowhere, so a block is also just four doors in the middle of its walls.
+//! Each level is computed by finding the shortest paths between a block's doors through the rooms of its template.
+//!
+//! The workshop is a block of room `T` with nine levels (the starting map plus eight expansions).
+//! The only useful doors on its far left and right are its west and east doors.
+
 use std::cmp::Reverse;
 use std::collections::BinaryHeap;
 use std::fmt::Display;
@@ -29,7 +39,11 @@ pub fn solve(input: &str) -> impl Display {
         })
         .collect();
 
-    let index = |name| rooms.iter().position(|room| room.0 == name).unwrap();
+    let mut ids = [0; 256];
+    for (i, room) in rooms.iter().enumerate() {
+        ids[usize::from(room.0)] = i;
+    }
+    let index = |name| ids[usize::from(name)];
 
     let templates: Vec<Vec<_>> = rooms
         .iter()
@@ -54,8 +68,8 @@ pub fn solve(input: &str) -> impl Display {
     doors[index(b'T')][W][E]
 }
 
-/// Returns the distances between the four doors of a "block" (a room deployed with some number of levels of templates)
-/// made of a square `grid` of rooms, where `doors[grid[i]]` describes room `i`.
+/// Returns the distances between the four doors of a block made of a square `grid` of rooms,
+/// where `doors[grid[i]]` describes room `i`.
 fn block_doors(grid: &[usize], doors: &[Doors]) -> Doors {
     let n = grid.len().isqrt();
     let mid = n / 2;
@@ -68,10 +82,17 @@ fn block_doors(grid: &[usize], doors: &[Doors]) -> Doors {
         node(n - 1, mid, S),
         node(mid, 0, W),
     ];
-    ends.map(|start| {
+
+    // Distances are symmetric, so searching from three of the doors covers every pair.
+    let mut block = [[0; 4]; 4];
+    for (a, &start) in ends.iter().enumerate().take(3) {
         let dist = search(grid, doors, start);
-        ends.map(|end| dist[end])
-    })
+        for (b, &end) in ends.iter().enumerate() {
+            block[a][b] = dist[end];
+            block[b][a] = dist[end];
+        }
+    }
+    block
 }
 
 /// Returns the distance from `start` to every node in a square `grid` of rooms,
