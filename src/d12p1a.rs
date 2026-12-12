@@ -57,7 +57,7 @@ pub fn solve(input: &str) -> impl Display {
     for (i, room) in rooms.iter().enumerate() {
         ids[usize::from(room.0)] = i;
     }
-    let index = |name: u8| ids[usize::from(name)];
+    let index = |name| ids[usize::from(name)];
 
     let mut doors: Vec<_> = rooms
         .iter()
